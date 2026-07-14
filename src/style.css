@@ -1,0 +1,385 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ══════════════════════════════════════════════════════════════
+   BASE
+   ══════════════════════════════════════════════════════════════ */
+@layer base {
+  :root {
+    --violet: 168 85 247;
+    --violet-neon: 192 132 252;
+    --violet-core: 233 213 255;
+  }
+
+  html {
+    background-color: #030206;
+  }
+
+  body {
+    /* A faint violet gravity well at the top of the page. */
+    background-image: radial-gradient(
+      120% 80% at 50% -10%,
+      rgba(109, 40, 217, 0.18) 0%,
+      rgba(3, 2, 6, 0) 60%
+    );
+    background-attachment: fixed;
+  }
+
+  ::selection {
+    background: rgb(var(--violet) / 0.35);
+    color: #fff;
+  }
+
+  /* Custom scrollbar — the rail of a machine, not a browser chrome. */
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #07060d;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: linear-gradient(180deg, #6d28d9, #a855f7);
+    border: 3px solid #07060d;
+    border-radius: 99px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, #a855f7, #e9d5ff);
+  }
+
+  /* Everything that moves, stops moving, for those who ask. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   COMPONENTS
+   ══════════════════════════════════════════════════════════════ */
+@layer components {
+  /* ─── Type treatments ─────────────────────────────────────── */
+  .text-glow {
+    color: #e9d5ff;
+    text-shadow:
+      0 0 18px rgba(168, 85, 247, 0.55),
+      0 0 46px rgba(168, 85, 247, 0.28);
+  }
+
+  .text-glow-strong {
+    color: #f3e8ff;
+    text-shadow:
+      0 0 12px rgba(233, 213, 255, 0.75),
+      0 0 34px rgba(168, 85, 247, 0.8),
+      0 0 78px rgba(139, 92, 246, 0.55);
+  }
+
+  .text-shadow-hard {
+    text-shadow: 0 6px 40px rgba(0, 0, 0, 0.85);
+  }
+
+  .hud-label {
+    @apply font-hud text-[10px] tracking-widest text-violet-neon;
+  }
+
+  /* ─── Nav ─────────────────────────────────────────────────── */
+  .nav-link {
+    @apply relative text-steel-500 transition-colors duration-300 hover:text-steel-100;
+  }
+  .nav-link::before {
+    content: attr(data-index);
+    @apply mr-2 text-violet-deep transition-colors duration-300;
+  }
+  .nav-link:hover::before {
+    @apply text-violet-neon;
+  }
+  .nav-link::after {
+    content: '';
+    @apply absolute -bottom-1 left-0 h-px w-0 bg-violet-neon transition-all duration-300;
+    box-shadow: 0 0 8px rgba(192, 132, 252, 0.9);
+  }
+  .nav-link:hover::after {
+    @apply w-full;
+  }
+
+  /* ─── Buttons ─────────────────────────────────────────────── */
+  .btn-glitch {
+    @apply relative inline-flex items-center justify-center overflow-hidden border border-violet/50
+           bg-violet/[0.07] px-5 py-2.5 font-hud text-[11px] tracking-widest text-violet-core
+           transition-all duration-300;
+  }
+  .btn-glitch:hover {
+    @apply border-violet-neon bg-violet/20 text-white;
+    box-shadow:
+      0 0 24px -4px rgba(168, 85, 247, 0.75),
+      inset 0 0 22px -12px rgba(233, 213, 255, 0.9);
+  }
+  /* Chromatic-aberration glitch: two offset copies of the label,
+     revealed only on hover, clipped to jittering horizontal bands. */
+  .btn-glitch::before,
+  .btn-glitch::after {
+    content: attr(data-text);
+    @apply absolute inset-0 flex items-center justify-center opacity-0;
+    background: inherit;
+  }
+  .btn-glitch::before {
+    color: #22d3ee;
+    animation: glitch-a 2.2s infinite steps(2, end);
+  }
+  .btn-glitch::after {
+    color: #ff2d55;
+    animation: glitch-b 1.7s infinite steps(2, end);
+  }
+  .btn-glitch:hover::before,
+  .btn-glitch:hover::after {
+    @apply opacity-70;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center border border-white/10 px-5 py-2.5
+           font-hud text-[11px] tracking-widest text-steel-500 transition-all duration-300
+           hover:border-steel-500 hover:text-steel-100;
+  }
+
+  .btn-lg {
+    @apply px-9 py-4 text-xs;
+  }
+
+  /* ─── Feed housing ────────────────────────────────────────── */
+  .bracket {
+    @apply pointer-events-none absolute z-20 h-6 w-6 border-violet-neon;
+    filter: drop-shadow(0 0 6px rgba(192, 132, 252, 0.9));
+  }
+  .bracket-tl {
+    @apply -left-px -top-px border-l-2 border-t-2;
+  }
+  .bracket-tr {
+    @apply -right-px -top-px border-r-2 border-t-2;
+  }
+  .bracket-bl {
+    @apply -bottom-px -left-px border-b-2 border-l-2;
+  }
+  .bracket-br {
+    @apply -bottom-px -right-px border-b-2 border-r-2;
+  }
+
+  /* The grade. Crushes the source footage's mundane backyard into
+     deep-space contrast, then pushes the shadows violet. */
+  .feed-grade {
+    background:
+      radial-gradient(70% 60% at 50% 45%, rgba(3, 2, 6, 0) 35%, rgba(3, 2, 6, 0.92) 100%),
+      linear-gradient(180deg, rgba(59, 17, 120, 0.25) 0%, rgba(3, 2, 6, 0.55) 100%);
+    mix-blend-mode: multiply;
+  }
+
+  /* ─── Panels ──────────────────────────────────────────────── */
+  .panel {
+    @apply relative border border-white/[0.07] bg-obsidian-900/40 backdrop-blur-sm
+           transition-colors duration-500 hover:border-violet/40;
+  }
+  .panel::before {
+    content: '';
+    @apply pointer-events-none absolute left-0 top-0 h-8 w-8 border-l border-t border-violet/50
+           opacity-0 transition-opacity duration-500;
+  }
+  .panel:hover::before {
+    @apply opacity-100;
+  }
+
+  /* ─── Enabler drives ──────────────────────────────────────── */
+  .drive {
+    @apply relative;
+  }
+  .drive-inner {
+    @apply relative h-full overflow-hidden border border-white/[0.07] bg-obsidian-900/50 p-8
+           backdrop-blur-sm transition-all duration-500;
+  }
+  .drive:hover .drive-inner {
+    @apply border-violet/60 bg-obsidian-800/60;
+    box-shadow:
+      0 0 50px -14px rgba(168, 85, 247, 0.6),
+      inset 0 0 60px -30px rgba(168, 85, 247, 0.8);
+    transform: translateY(-4px);
+  }
+  /* A violet scan wipes across the module as it spins up. */
+  .drive-inner::after {
+    content: '';
+    @apply pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 opacity-0;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(192, 132, 252, 0.14),
+      transparent
+    );
+    transition: opacity 0.3s;
+  }
+  .drive:hover .drive-inner::after {
+    @apply opacity-100;
+    animation: drive-scan 1.1s ease-in-out;
+  }
+
+  .drive-node {
+    @apply relative h-3 w-3 shrink-0 rotate-45 border border-violet/60 transition-all duration-500;
+  }
+  .drive:hover .drive-node {
+    @apply border-violet-core bg-violet-neon;
+    box-shadow: 0 0 16px 3px rgba(192, 132, 252, 0.9);
+  }
+
+  .drive-meter {
+    @apply relative mt-8 h-px w-full overflow-hidden bg-white/10;
+  }
+  .drive-fill {
+    @apply absolute inset-y-0 left-0 block w-0 bg-gradient-to-r from-violet-deep to-violet-core;
+    box-shadow: 0 0 10px rgba(192, 132, 252, 0.9);
+    transition: width 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* ─── Mission logs ────────────────────────────────────────── */
+  .log {
+    @apply relative cursor-pointer overflow-hidden transition-colors duration-500;
+  }
+  .log:hover {
+    background: linear-gradient(
+      90deg,
+      rgba(109, 40, 217, 0.1) 0%,
+      rgba(3, 2, 6, 0) 70%
+    );
+  }
+  .log-inner {
+    @apply relative flex items-start gap-6 px-2 py-10 sm:gap-10 sm:px-4 sm:py-14;
+  }
+  .log-index {
+    @apply shrink-0 pt-1 font-hud text-[11px] tracking-widest text-violet-deep
+           transition-colors duration-500;
+  }
+  .log:hover .log-index {
+    @apply text-violet-neon;
+  }
+  .log-body {
+    @apply min-w-0 flex-1;
+  }
+  .log-arrow {
+    @apply hidden shrink-0 self-center font-display text-2xl text-violet-deep
+           transition-all duration-500 sm:block;
+  }
+  .log:hover .log-arrow {
+    @apply translate-x-2 text-violet-core;
+    filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.9));
+  }
+
+  .tag {
+    @apply inline-flex items-center border border-white/10 px-2.5 py-1 font-hud text-[9px]
+           tracking-widest text-steel-500 transition-colors duration-500;
+  }
+  .log:hover .tag {
+    @apply border-violet/30 text-steel-300;
+  }
+  .tag-primary {
+    @apply border-violet/50 bg-violet/10 text-violet-neon;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   ATMOSPHERE — vignette / scanlines / grain
+   ══════════════════════════════════════════════════════════════ */
+@layer utilities {
+  .vignette {
+    background: radial-gradient(
+      ellipse 75% 65% at 50% 50%,
+      rgba(3, 2, 6, 0) 40%,
+      rgba(3, 2, 6, 0.75) 100%
+    );
+  }
+
+  .scanlines {
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+
+  /* Static film grain, generated as an inline SVG turbulence — no asset needed. */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   KEYFRAMES
+   ══════════════════════════════════════════════════════════════ */
+@keyframes glitch-a {
+  0%,
+  100% {
+    clip-path: inset(0 0 100% 0);
+    transform: translate(0);
+  }
+  20% {
+    clip-path: inset(20% 0 55% 0);
+    transform: translate(-2px, -1px);
+  }
+  40% {
+    clip-path: inset(60% 0 20% 0);
+    transform: translate(2px, 1px);
+  }
+  60% {
+    clip-path: inset(35% 0 45% 0);
+    transform: translate(-1px, 1px);
+  }
+  80% {
+    clip-path: inset(75% 0 10% 0);
+    transform: translate(1px, -1px);
+  }
+}
+
+@keyframes glitch-b {
+  0%,
+  100% {
+    clip-path: inset(100% 0 0 0);
+    transform: translate(0);
+  }
+  25% {
+    clip-path: inset(45% 0 35% 0);
+    transform: translate(2px, 1px);
+  }
+  50% {
+    clip-path: inset(15% 0 70% 0);
+    transform: translate(-2px, -1px);
+  }
+  75% {
+    clip-path: inset(70% 0 15% 0);
+    transform: translate(1px, 1px);
+  }
+}
+
+@keyframes drive-scan {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(400%);
+  }
+}
+
+/* Reveal primitive — GSAP animates these to their resting state. */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  will-change: transform, opacity;
+}
+
+/* Hero title cards are stacked; GSAP owns their opacity. */
+.hero-card {
+  opacity: 0;
+  will-change: transform, opacity, filter;
+}

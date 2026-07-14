@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ROMAN JUAN G. EUGENIO — Kamen Rider of Black Space</title>
+    <meta
+      name="description"
+      content="Roman Juan G. Eugenio — Computer Science. Software engineering architectures. Kamen Rider of Black Space."
+    />
+    <meta name="theme-color" content="#05040b" />
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=Share+Tech+Mono&family=Noto+Sans+JP:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- First frame preloaded: the stage is never empty. -->
+    <link rel="preload" as="image" href="./frames/frame-001.jpg" />
+  </head>
+
+  <body class="bg-void-950 text-steel-300 font-body antialiased overflow-x-hidden">
+    <!-- ══════════════════════════════════════════════════════════
+         BOOT SEQUENCE — holds the curtain until frames are decoded
+         ══════════════════════════════════════════════════════════ -->
+    <div
+      id="boot"
+      class="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-void-950"
+    >
+      <div class="relative flex flex-col items-center gap-8 px-6">
+        <div class="relative">
+          <div
+            class="absolute -inset-10 rounded-full bg-violet/20 blur-3xl animate-pulse-slow"
+          ></div>
+          <svg
+            id="boot-sigil"
+            viewBox="0 0 100 100"
+            class="relative h-24 w-24 text-violet-neon"
+            fill="none"
+            stroke="currentColor"
+          >
+            <circle cx="50" cy="50" r="46" stroke-width="0.75" opacity="0.35" />
+            <circle
+              id="boot-ring"
+              cx="50"
+              cy="50"
+              r="38"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-dasharray="238.76"
+              stroke-dashoffset="238.76"
+              transform="rotate(-90 50 50)"
+            />
+            <path
+              d="M50 22 L68 40 L62 62 L50 72 L38 62 L32 40 Z"
+              stroke-width="1.25"
+              opacity="0.9"
+            />
+            <circle cx="50" cy="50" r="5" fill="currentColor" class="animate-pulse-slow" />
+          </svg>
+        </div>
+
+        <div class="w-[min(90vw,26rem)] space-y-3">
+          <div class="flex items-baseline justify-between font-hud text-[11px] tracking-widest">
+            <span class="text-violet-neon" id="boot-status">DECRYPTING SEQUENCE</span>
+            <span class="text-steel-500 tabular-nums" id="boot-pct">000%</span>
+          </div>
+          <div class="h-px w-full bg-obsidian-600">
+            <div id="boot-bar" class="h-full w-0 bg-violet-neon shadow-aura"></div>
+          </div>
+          <p class="font-hud text-[10px] tracking-widest text-steel-700" id="boot-sub">
+            LOADING 300 TRANSFORMATION FRAMES
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         BLACK SPACE — Three.js particle dust field (fixed, behind all)
+         ══════════════════════════════════════════════════════════ -->
+    <canvas id="starfield" class="fixed inset-0 z-0 h-full w-full"></canvas>
+
+    <!-- Atmosphere: vignette + scanlines + grain. Purely decorative. -->
+    <div class="pointer-events-none fixed inset-0 z-[1] vignette"></div>
+    <div class="pointer-events-none fixed inset-0 z-[2] scanlines opacity-[0.25]"></div>
+    <div class="pointer-events-none fixed inset-0 z-[3] grain opacity-[0.05]"></div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         NAV
+         ══════════════════════════════════════════════════════════ -->
+    <header
+      id="nav"
+      class="fixed inset-x-0 top-0 z-50 border-b border-white/[0.06] bg-void-950/40 backdrop-blur-md"
+    >
+      <nav class="mx-auto flex max-w-[1600px] items-center justify-between px-6 py-4 lg:px-12">
+        <a href="#top" class="group flex items-center gap-3">
+          <span
+            class="relative grid h-9 w-9 place-items-center border border-violet/40 text-violet-neon transition-colors group-hover:border-violet-neon"
+          >
+            <span class="font-display text-[13px] font-bold tracking-tight">R</span>
+            <span
+              class="absolute inset-0 bg-violet/10 opacity-0 blur-md transition-opacity group-hover:opacity-100"
+            ></span>
+          </span>
+          <span class="hidden sm:block">
+            <span class="block font-display text-xs font-semibold tracking-widest text-steel-100"
+              >R. J. G. EUGENIO</span
+            >
+            <span class="block font-hud text-[9px] tracking-widest text-steel-700"
+              >KAMEN RIDER / BLACK SPACE</span
+            >
+          </span>
+        </a>
+
+        <ul class="hidden items-center gap-8 font-hud text-[11px] tracking-widest lg:flex">
+          <li><a href="#core" class="nav-link" data-index="01">CYBERNETIC CORE</a></li>
+          <li><a href="#drives" class="nav-link" data-index="02">ENABLER DRIVES</a></li>
+          <li><a href="#logs" class="nav-link" data-index="03">MISSION LOGS</a></li>
+          <li><a href="#transmission" class="nav-link" data-index="04">TRANSMISSION</a></li>
+        </ul>
+
+        <a href="#transmission" class="btn-glitch group" data-text="HENSHIN">
+          <span class="relative z-10">HENSHIN</span>
+        </a>
+      </nav>
+      <!-- Scroll progress rail -->
+      <div class="h-px w-full bg-transparent">
+        <div id="nav-progress" class="h-full w-0 bg-gradient-to-r from-violet-deep to-violet-core"></div>
+      </div>
+    </header>
+
+    <main id="top" class="relative z-10">
+      <!-- ══════════════════════════════════════════════════════════
+           01 — HERO / THE HENSHIN
+           500vh runway. The sticky stage inside is what you actually see;
+           the scroll distance is the "film" the sequence is scrubbed against.
+           ══════════════════════════════════════════════════════════ -->
+      <section id="hero" class="relative h-[500vh]">
+        <div class="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden">
+          <!-- Ambient aura behind the feed; intensity is scroll-driven -->
+          <div
+            id="hero-aura"
+            class="pointer-events-none absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet/25 blur-[120px] opacity-0"
+          ></div>
+
+          <!-- ─── THE FEED ─── containment monitor housing the sequence -->
+          <figure
+            id="feed"
+            class="relative z-10 aspect-[912/718] w-[min(92vw,52rem)] origin-center"
+          >
+            <!-- corner brackets -->
+            <span class="bracket bracket-tl"></span>
+            <span class="bracket bracket-tr"></span>
+            <span class="bracket bracket-bl"></span>
+            <span class="bracket bracket-br"></span>
+
+            <div
+              id="feed-frame"
+              class="relative h-full w-full overflow-hidden border border-violet/25 bg-obsidian-950 shadow-aura-lg"
+            >
+              <canvas
+                id="sequence"
+                class="h-full w-full object-cover"
+                aria-label="Roman Juan G. Eugenio transforming into the Kamen Rider of Black Space"
+              ></canvas>
+
+              <!-- grade: crushes the mundane backyard into cinematic black space -->
+              <div class="pointer-events-none absolute inset-0 feed-grade"></div>
+              <div class="pointer-events-none absolute inset-0 scanlines opacity-30"></div>
+              <div
+                id="feed-flash"
+                class="pointer-events-none absolute inset-0 bg-violet-core opacity-0 mix-blend-screen"
+              ></div>
+
+              <!-- in-feed telemetry -->
+              <div
+                class="pointer-events-none absolute inset-0 flex flex-col justify-between p-4 font-hud text-[10px] tracking-widest sm:p-5"
+              >
+                <div class="flex items-start justify-between">
+                  <span class="flex items-center gap-2 text-signal">
+                    <span class="h-1.5 w-1.5 rounded-full bg-signal animate-pulse-slow"></span>
+                    REC · HENSHIN FEED
+                  </span>
+                  <span class="text-violet-neon tabular-nums">
+                    FRM <span id="hud-frame">001</span>/300
+                  </span>
+                </div>
+                <div class="flex items-end justify-between">
+                  <span class="text-steel-500">
+                    SYNC <span id="hud-sync" class="text-violet-neon tabular-nums">00.0</span>%
+                  </span>
+                  <span id="hud-state" class="text-steel-500">STATE: CIVILIAN</span>
+                </div>
+              </div>
+            </div>
+          </figure>
+
+          <!-- ─── TITLE CARDS ─── cross-faded across the transformation -->
+          <div class="pointer-events-none absolute inset-0 z-20 grid place-items-center px-6">
+            <!-- ACT I -->
+            <div
+              class="hero-card absolute w-full max-w-5xl text-center"
+              data-card="1"
+            >
+              <p class="font-hud text-[11px] tracking-insane text-violet-neon">
+                IDENTITY CONFIRMED
+              </p>
+              <h1
+                class="mt-4 font-display text-[clamp(2rem,7vw,5.5rem)] font-bold leading-[0.95] tracking-tight text-steel-100 text-shadow-hard"
+              >
+                ROMAN JUAN<br class="sm:hidden" />
+                <span class="text-glow">G. EUGENIO</span>
+              </h1>
+              <p class="mt-5 font-hud text-[11px] tracking-widest text-steel-500 sm:text-xs">
+                COMPUTER SCIENCE — SOFTWARE ENGINEERING ARCHITECTURES
+              </p>
+            </div>
+
+            <!-- ACT II -->
+            <div class="hero-card absolute w-full max-w-5xl text-center" data-card="2">
+              <p class="font-jp text-[clamp(2.5rem,9vw,7rem)] font-bold leading-none text-violet-neon opacity-90 text-glow">
+                変身
+              </p>
+              <p class="mt-6 font-hud text-xs tracking-insane text-steel-300 sm:text-sm">
+                DRIVE ENGAGED — ARMOR SYNCHRONIZING
+              </p>
+            </div>
+
+            <!-- ACT III — the reveal -->
+            <div class="hero-card absolute w-full max-w-6xl text-center" data-card="3">
+              <p class="font-jp text-xs tracking-widest text-violet-neon sm:text-sm">
+                仮面ライダー・ブラックスペース
+              </p>
+              <h2
+                class="mt-4 font-display text-[clamp(2rem,8vw,6.5rem)] font-bold uppercase leading-[0.9] tracking-tight text-steel-100"
+              >
+                Kamen Rider<br />
+                <span class="text-glow-strong">of Black Space</span>
+              </h2>
+              <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-hud text-[10px] tracking-widest text-steel-500 sm:text-[11px]">
+                <span>CORE OUTPUT <span class="text-violet-neon">100%</span></span>
+                <span class="hidden h-3 w-px bg-obsidian-600 sm:block"></span>
+                <span>ARMOR INTEGRITY <span class="text-violet-neon">NOMINAL</span></span>
+                <span class="hidden h-3 w-px bg-obsidian-600 sm:block"></span>
+                <span>STATUS <span class="text-signal">ONLINE</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- side rails -->
+          <div
+            class="pointer-events-none absolute inset-y-0 left-0 hidden w-16 items-center justify-center xl:flex"
+          >
+            <span
+              class="font-hud text-[10px] tracking-insane text-steel-700"
+              style="writing-mode: vertical-rl"
+              >SECTOR 00 — DEEP FIELD</span
+            >
+          </div>
+          <div
+            class="pointer-events-none absolute inset-y-0 right-0 hidden w-16 items-center justify-center xl:flex"
+          >
+            <span
+              class="font-hud text-[10px] tracking-insane text-steel-700"
+              style="writing-mode: vertical-rl; transform: rotate(180deg)"
+              >SCROLL TO INITIATE HENSHIN</span
+            >
+          </div>
+
+          <!-- scroll cue -->
+          <div
+            id="scroll-cue"
+            class="pointer-events-none absolute bottom-8 left-1/2 z-30 -translate-x-1/2 flex flex-col items-center gap-2"
+          >
+            <span class="font-hud text-[10px] tracking-widest text-steel-500">SCROLL</span>
+            <span class="relative h-10 w-px overflow-hidden bg-obsidian-600">
+              <span class="absolute inset-x-0 top-0 h-4 bg-violet-neon animate-scan"></span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           02 — CYBERNETIC CORE (About)
+           ══════════════════════════════════════════════════════════ -->
+      <section id="core" class="relative border-t border-white/[0.06] py-32 lg:py-48">
+        <div class="mx-auto max-w-[1600px] px-6 lg:px-12">
+          <div class="grid gap-16 lg:grid-cols-12 lg:gap-20">
+            <!-- section marker -->
+            <div class="lg:col-span-3">
+              <div class="reveal sticky top-32">
+                <p class="font-hud text-[11px] tracking-insane text-violet-neon">01 / CORE</p>
+                <h2
+                  class="mt-4 font-display text-4xl font-bold uppercase leading-tight text-steel-100 sm:text-5xl"
+                >
+                  Cybernetic<br /><span class="text-glow">Core</span>
+                </h2>
+                <p class="mt-4 font-jp text-xs tracking-widest text-steel-700">機械の心臓</p>
+
+                <div class="mt-10 space-y-3 font-hud text-[10px] tracking-widest text-steel-700">
+                  <div class="flex justify-between border-b border-white/[0.06] pb-2">
+                    <span>DISCIPLINE</span><span class="text-steel-300">COMPUTER SCIENCE</span>
+                  </div>
+                  <div class="flex justify-between border-b border-white/[0.06] pb-2">
+                    <span>DOMAIN</span><span class="text-steel-300">SOFTWARE ENGINEERING</span>
+                  </div>
+                  <div class="flex justify-between border-b border-white/[0.06] pb-2">
+                    <span>FOCUS</span><span class="text-steel-300">SYSTEM ARCHITECTURE</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- body -->
+            <div class="lg:col-span-9">
+              <div class="reveal">
+                <p
+                  class="font-display text-[clamp(1.5rem,3vw,2.6rem)] font-medium leading-[1.25] text-steel-100"
+                >
+                  Beneath the armor is an engineer. I build the
+                  <span class="text-glow">architectures</span> that hold systems together —
+                  the schemas, the services, the quiet machinery that never gets seen and can
+                  never be allowed to fail.
+                </p>
+              </div>
+
+              <div class="mt-14 grid gap-10 sm:grid-cols-2 lg:gap-14">
+                <div class="reveal panel p-8">
+                  <span class="hud-label">ORIGIN</span>
+                  <p class="mt-4 leading-relaxed text-steel-300">
+                    A Computer Science background built on fundamentals first — data structures,
+                    memory, the cost of every abstraction. The kind of grounding that shows up
+                    later, when a system is under load and the shortcuts start failing.
+                  </p>
+                </div>
+                <div class="reveal panel p-8">
+                  <span class="hud-label">DOCTRINE</span>
+                  <p class="mt-4 leading-relaxed text-steel-300">
+                    Software engineering architectures: designing how the pieces talk before
+                    writing the pieces. Clear boundaries, honest data models, and storage layers
+                    that stay correct when the numbers stop being small.
+                  </p>
+                </div>
+                <div class="reveal panel p-8">
+                  <span class="hud-label">THE TRANSFORMATION</span>
+                  <p class="mt-4 leading-relaxed text-steel-300">
+                    Every build is a henshin. You take a vague, human problem and you armor it in
+                    structure until it can survive contact with the real world. The suit is just
+                    the visible part.
+                  </p>
+                </div>
+                <div class="reveal panel p-8">
+                  <span class="hud-label">MISSION</span>
+                  <p class="mt-4 leading-relaxed text-steel-300">
+                    Institutional systems that people actually depend on — tabulation engines,
+                    records, pipelines. Unglamorous, high-stakes work where being right matters
+                    more than being clever.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           03 — ENABLER DRIVES (Tech Stack)
+           ══════════════════════════════════════════════════════════ -->
+      <section id="drives" class="relative border-t border-white/[0.06] py-32 lg:py-48">
+        <div class="mx-auto max-w-[1600px] px-6 lg:px-12">
+          <div class="reveal max-w-3xl">
+            <p class="font-hud text-[11px] tracking-insane text-violet-neon">02 / ARSENAL</p>
+            <h2
+              class="mt-4 font-display text-4xl font-bold uppercase leading-tight text-steel-100 sm:text-6xl"
+            >
+              Enabler <span class="text-glow">Drives</span>
+            </h2>
+            <p class="mt-6 max-w-xl leading-relaxed text-steel-500">
+              Modular armor. Each drive is a capability the core can bring online — hover to
+              spin one up.
+            </p>
+          </div>
+
+          <!-- drive grid -->
+          <div id="drive-grid" class="mt-20 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <!-- JAVA -->
+            <article class="reveal drive" data-level="90">
+              <div class="drive-inner">
+                <header class="flex items-start justify-between">
+                  <div>
+                    <p class="font-hud text-[10px] tracking-widest text-violet-neon">DRIVE 01</p>
+                    <h3 class="mt-2 font-display text-3xl font-bold text-steel-100">Java</h3>
+                  </div>
+                  <span class="drive-node"></span>
+                </header>
+                <p class="mt-6 text-sm leading-relaxed text-steel-500">
+                  Object-oriented backbone. Long-lived services, strict typing, and systems
+                  designed to be maintained by someone who isn't you.
+                </p>
+                <div class="drive-meter"><span class="drive-fill"></span></div>
+              </div>
+            </article>
+
+            <!-- C++ -->
+            <article class="reveal drive" data-level="82">
+              <div class="drive-inner">
+                <header class="flex items-start justify-between">
+                  <div>
+                    <p class="font-hud text-[10px] tracking-widest text-violet-neon">DRIVE 02</p>
+                    <h3 class="mt-2 font-display text-3xl font-bold text-steel-100">C++</h3>
+                  </div>
+                  <span class="drive-node"></span>
+                </header>
+                <p class="mt-6 text-sm leading-relaxed text-steel-500">
+                  Close to the metal. Manual memory, real performance ceilings, and the
+                  discipline that comes from having no safety net.
+                </p>
+                <div class="drive-meter"><span class="drive-fill"></span></div>
+              </div>
+            </article>
+
+            <!-- PYTHON -->
+            <article class="reveal drive" data-level="88">
+              <div class="drive-inner">
+                <header class="flex items-start justify-between">
+                  <div>
+                    <p class="font-hud text-[10px] tracking-widest text-violet-neon">DRIVE 03</p>
+                    <h3 class="mt-2 font-display text-3xl font-bold text-steel-100">Python</h3>
+                  </div>
+                  <span class="drive-node"></span>
+                </header>
+                <p class="mt-6 text-sm leading-relaxed text-steel-500">
+                  Automation and data work. Scripts that turn a week of manual tabulation into
+                  a function call that runs in seconds.
+                </p>
+                <div class="drive-meter"><span class="drive-fill"></span></div>
+              </div>
+            </article>
+
+            <!-- HTML / CSS -->
+            <article class="reveal drive" data-level="85">
+              <div class="drive-inner">
+                <header class="flex items-start justify-between">
+                  <div>
+                    <p class="font-hud text-[10px] tracking-widest text-violet-neon">DRIVE 04</p>
+                    <h3 class="mt-2 font-display text-3xl font-bold text-steel-100">
+                      HTML / CSS
+                    </h3>
+                  </div>
+                  <span class="drive-node"></span>
+                </header>
+                <p class="mt-6 text-sm leading-relaxed text-steel-500">
+                  The interface layer. Semantic structure, responsive systems, and the belief
+                  that a tool people hate using is a broken tool.
+                </p>
+                <div class="drive-meter"><span class="drive-fill"></span></div>
+              </div>
+            </article>
+
+            <!-- BACKEND DATA STORAGE -->
+            <article class="reveal drive lg:col-span-2" data-level="92">
+              <div class="drive-inner">
+                <header class="flex items-start justify-between">
+                  <div>
+                    <p class="font-hud text-[10px] tracking-widest text-violet-neon">
+                      DRIVE 05 — PRIMARY
+                    </p>
+                    <h3 class="mt-2 font-display text-3xl font-bold text-steel-100">
+                      Backend &amp; Data Storage
+                    </h3>
+                  </div>
+                  <span class="drive-node"></span>
+                </header>
+                <p class="mt-6 max-w-2xl text-sm leading-relaxed text-steel-500">
+                  The core reactor. Relational schemas, query paths, integrity constraints, and
+                  persistence layers built so that the data is still trustworthy years after the
+                  people who entered it have moved on. This is where the tabulation systems live.
+                </p>
+                <div class="drive-meter"><span class="drive-fill"></span></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           04 — MISSION LOGS (Projects / Roles)
+           ══════════════════════════════════════════════════════════ -->
+      <section id="logs" class="relative border-t border-white/[0.06] py-32 lg:py-48">
+        <div class="mx-auto max-w-[1600px] px-6 lg:px-12">
+          <div class="reveal flex flex-wrap items-end justify-between gap-8">
+            <div>
+              <p class="font-hud text-[11px] tracking-insane text-violet-neon">03 / ARCHIVE</p>
+              <h2
+                class="mt-4 font-display text-4xl font-bold uppercase leading-tight text-steel-100 sm:text-6xl"
+              >
+                Mission <span class="text-glow">Logs</span>
+              </h2>
+            </div>
+            <p class="font-hud text-[10px] tracking-widest text-steel-700">
+              DECLASSIFIED — 04 ENTRIES
+            </p>
+          </div>
+
+          <div class="mt-20 divide-y divide-white/[0.06] border-y border-white/[0.06]">
+            <!-- LOG 01 — flagship -->
+            <article class="reveal log group" data-log="01">
+              <div class="log-inner">
+                <span class="log-index">01</span>
+                <div class="log-body">
+                  <div class="flex flex-wrap items-center gap-3">
+                    <h3
+                      class="font-display text-2xl font-bold uppercase tracking-tight text-steel-100 transition-colors group-hover:text-violet-core sm:text-4xl"
+                    >
+                      The ESSCORE
+                    </h3>
+                    <span class="tag tag-primary">FLAGSHIP</span>
+                  </div>
+                  <p class="mt-4 max-w-2xl leading-relaxed text-steel-500">
+                    An automated tabulation system — scoring, aggregation, and results integrity
+                    for institutional events. Replaces spreadsheets and hand-math with a
+                    deterministic pipeline: judges enter scores, the system computes, and the
+                    output is auditable from raw entry to final ranking.
+                  </p>
+                  <div class="mt-6 flex flex-wrap gap-2">
+                    <span class="tag">TABULATION ENGINE</span>
+                    <span class="tag">DATA INTEGRITY</span>
+                    <span class="tag">BACKEND STORAGE</span>
+                  </div>
+                </div>
+                <span class="log-arrow" aria-hidden="true">→</span>
+              </div>
+            </article>
+
+            <!-- LOG 02 -->
+            <article class="reveal log group" data-log="02">
+              <div class="log-inner">
+                <span class="log-index">02</span>
+                <div class="log-body">
+                  <h3
+                    class="font-display text-2xl font-bold uppercase tracking-tight text-steel-100 transition-colors group-hover:text-violet-core sm:text-4xl"
+                  >
+                    Institutional Systems
+                  </h3>
+                  <p class="mt-4 max-w-2xl leading-relaxed text-steel-500">
+                    Contributions to the internal tooling an institution runs on — records,
+                    reporting, and the data layers underneath them. The work nobody notices until
+                    it stops working.
+                  </p>
+                  <div class="mt-6 flex flex-wrap gap-2">
+                    <span class="tag">INTERNAL TOOLING</span>
+                    <span class="tag">RECORDS</span>
+                    <span class="tag">REPORTING</span>
+                  </div>
+                </div>
+                <span class="log-arrow" aria-hidden="true">→</span>
+              </div>
+            </article>
+
+            <!-- LOG 03 -->
+            <article class="reveal log group" data-log="03">
+              <div class="log-inner">
+                <span class="log-index">03</span>
+                <div class="log-body">
+                  <h3
+                    class="font-display text-2xl font-bold uppercase tracking-tight text-steel-100 transition-colors group-hover:text-violet-core sm:text-4xl"
+                  >
+                    Academic Command
+                  </h3>
+                  <p class="mt-4 max-w-2xl leading-relaxed text-steel-500">
+                    Professional and academic roles carrying real responsibility — leading,
+                    coordinating, and being the person accountable when the numbers have to be
+                    right the first time.
+                  </p>
+                  <div class="mt-6 flex flex-wrap gap-2">
+                    <span class="tag">LEADERSHIP</span>
+                    <span class="tag">COORDINATION</span>
+                  </div>
+                </div>
+                <span class="log-arrow" aria-hidden="true">→</span>
+              </div>
+            </article>
+
+            <!-- LOG 04 -->
+            <article class="reveal log group" data-log="04">
+              <div class="log-inner">
+                <span class="log-index">04</span>
+                <div class="log-body">
+                  <h3
+                    class="font-display text-2xl font-bold uppercase tracking-tight text-steel-100 transition-colors group-hover:text-violet-core sm:text-4xl"
+                  >
+                    Architecture Studies
+                  </h3>
+                  <p class="mt-4 max-w-2xl leading-relaxed text-steel-500">
+                    Ongoing work in software engineering architectures — how large systems are
+                    decomposed, how data flows between them, and how to choose the boundary that
+                    you won't regret in two years.
+                  </p>
+                  <div class="mt-6 flex flex-wrap gap-2">
+                    <span class="tag">SYSTEM DESIGN</span>
+                    <span class="tag">RESEARCH</span>
+                  </div>
+                </div>
+                <span class="log-arrow" aria-hidden="true">→</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════
+           05 — TRANSMISSION (Contact)
+           ══════════════════════════════════════════════════════════ -->
+      <section
+        id="transmission"
+        class="relative overflow-hidden border-t border-white/[0.06] py-40 lg:py-56"
+      >
+        <div
+          class="pointer-events-none absolute left-1/2 top-1/2 h-[60vmin] w-[60vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet/15 blur-[130px]"
+        ></div>
+
+        <div class="relative mx-auto max-w-[1600px] px-6 text-center lg:px-12">
+          <p class="reveal font-hud text-[11px] tracking-insane text-violet-neon">
+            04 / OPEN CHANNEL
+          </p>
+          <h2
+            class="reveal mx-auto mt-6 max-w-5xl font-display text-[clamp(2.2rem,7vw,5.5rem)] font-bold uppercase leading-[0.95] tracking-tight text-steel-100"
+          >
+            Send a <span class="text-glow-strong">Transmission</span>
+          </h2>
+          <p class="reveal mx-auto mt-8 max-w-xl leading-relaxed text-steel-500">
+            The channel is open. Bring a system that needs building, or a problem that has
+            outgrown its spreadsheet.
+          </p>
+
+          <div class="reveal mt-14 flex flex-wrap items-center justify-center gap-4">
+            <a
+              href="mailto:hello@example.com"
+              class="btn-glitch btn-lg group"
+              data-text="OPEN CHANNEL"
+            >
+              <span class="relative z-10">OPEN CHANNEL</span>
+            </a>
+            <a href="#top" class="btn-ghost btn-lg"> RETURN TO ORBIT </a>
+          </div>
+
+          <p class="reveal mt-20 font-jp text-xs tracking-widest text-steel-700">
+            闇の宇宙より — FROM THE BLACK SPACE
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="relative z-10 border-t border-white/[0.06] py-10">
+      <div
+        class="mx-auto flex max-w-[1600px] flex-col items-center justify-between gap-4 px-6 font-hud text-[10px] tracking-widest text-steel-700 sm:flex-row lg:px-12"
+      >
+        <span>© <span id="year"></span> ROMAN JUAN G. EUGENIO</span>
+        <span class="flex items-center gap-2">
+          <span class="h-1.5 w-1.5 rounded-full bg-violet-neon animate-pulse-slow"></span>
+          SYSTEM ONLINE — BLACK SPACE SECTOR 00
+        </span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
